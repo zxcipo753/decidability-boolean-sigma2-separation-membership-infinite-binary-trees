@@ -1,9 +1,9 @@
 {
-  "title": "Decidability of B(Sigma_2[<]) Separation and Membership for Regular Languages of Infinite Binary Trees",
+  "title": "Deciding B(Sigma_2[<]) Covering and Separation for Regular Languages of Infinite Binary Trees",
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-30",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "Separation and membership for B(Sigma_2[<]) are decidable for arbitrary regular languages of full infinite binary trees. The input automata may distinguish left from right and use any parity or Rabin acceptance condition. The separating sentences use only letter predicates, equality and strict ancestry. Whenever a separator exists, the procedure constructs one. At each bound on the lengths of the two quantifier blocks, nonseparability requires a pair of trees that agree on every test within the bound. We certify this agreement by finite tables that generate arbitrarily long increasing chains of theories alternating between the two languages. Each row records two run requirements and a downward closed set of finite induced patterns. To obtain a finite table, we maximize the positive demands on all parts of a cut simultaneously and prove a well-quasi-ordering of the pattern bounds. Folding the strongly connected components of finite tree grammars yields families of finite trees that display all permitted patterns up to a variable size. This reduces table validity to boundedness questions for weak cost monadic second-order logic on a single tree.",
+  "description": "Given a regular language P of full infinite binary trees and any finite list of regular negative languages, we decide whether P has a finite cover by languages definable in B(Sigma_2[<]), each disjoint from at least one negative. We synthesize a cover with the fewest members and can make the members pairwise disjoint. With a single negative this gives separation, and taking the complement of P as the negative gives membership and synthesis of a defining sentence. The input parity or Rabin automata may distinguish left from right. The formulas use only letter predicates, equality and strict ancestry. The covering result extends the two-language comparison to simultaneous agreement across the whole input list. A finite table records a run requirement for each language and a common bound on finite induced patterns. Cycles of increasing theories certify failure of covering. A finite basis of pattern bounds and a reduction to boundedness for weak cost monadic logic make the table test effective.",
   "access_right": "open",
   "license": "cc-by-4.0"
 }

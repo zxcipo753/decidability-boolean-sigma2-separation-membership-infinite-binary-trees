@@ -188,6 +188,112 @@ def regular_checks():
     combine.cache_clear()
 
 
+def minimum_cover(positive, negatives):
+    """Synthesize disjoint groups of vectors, or return None on failure."""
+    for indices in subsets(range(len(negatives))):
+        if any(all(v in negatives[i] for i in indices) for v in positive):
+            continue
+        groups = {}
+        for v in positive:
+            i = next(i for i in indices if v not in negatives[i])
+            groups.setdefault(i, set()).add(v)
+        return groups
+    return None
+
+
+def check_cover(positive, negatives, expected):
+    result = minimum_cover(positive, negatives)
+    case = (positive, negatives, expected, result)
+    if expected is None:
+        require(result is None, ('false cover', case))
+        return
+    require(result is not None and len(result) == expected, ('minimum size', case))
+    seen = set()
+    for i, part in result.items():
+        require(part and part.isdisjoint(negatives[i]), ('missed index', case))
+        require(part.isdisjoint(seen), ('overlapping pieces', case))
+        seen.update(part)
+    require(seen == positive, ('positive vectors', case))
+
+
+def check_covering():
+    # Independent baseline. Enumerate every legal nonempty union of cells
+    # and then families of these unions. Overlap is allowed in the baseline.
+    universe = frozenset(range(3))
+    cells = tuple(frozenset(s) for s in subsets(universe))
+    yes = no = 0
+    for ell in range(5):
+        for negatives in product(cells, repeat=ell):
+            legal = [part for part in cells if part and
+                     any(part.isdisjoint(neg) for neg in negatives)]
+            opt = {}
+            for family in subsets(legal):
+                covered = frozenset().union(*family)
+                opt.setdefault(covered, len(family))
+            for pos in cells:
+                best = min((size for union, size in opt.items() if pos <= union),
+                           default=None)
+                check_cover(pos, negatives, best)
+                yes += best is not None
+                no += best is None
+    require(yes + no == 37448, 'coverage of the vector enumeration')
+    print('Minimum covers on three vectors, 0 to 4 negatives: '
+          '%d coverable, %d noncoverable' % (yes, no))
+
+    # Infinite single-red trees in the introduction. The graph keeps
+    # directions, while mutual leq identifies the unordered budget classes.
+    graph = {'z': ('a', 'z', 'z'), '': ('b', 'z', 'z')}
+    for d in (1, 2):
+        for digits in product('01', repeat=d):
+            w = ''.join(digits)
+            graph[w] = (('a', w[1:], 'z') if w[0] == '0'
+                        else ('a', 'z', w[1:]))
+    addresses = ('0', '1', '00', '01', '10', '11')
+    shallow = records(graph, 1)
+    require(all(leq(shallow[u], shallow[v]) for u, v in product(addresses, repeat=2)),
+            'one shared budget-one class')
+    rec = records(graph, 2)
+    vectors = {}
+    for w in addresses:
+        vectors[w] = frozenset(u for u in addresses
+                               if leq(rec[w], rec[u]) and leq(rec[u], rec[w]))
+        require(vectors[w] == {u for u in addresses if len(w) == len(u)},
+                ('depth classes', w))
+    positive = {vectors['0'], vectors['00']}
+    for first, answer in [('1', 2), ('01', None)]:
+        negatives = ({vectors[first]}, {vectors['11']})
+        for neg in negatives:
+            check_cover(positive, (neg,), None)
+        check_cover(positive, negatives, answer)
+    # Three negatives with every index essential, and one shared class
+    # in three disjoint singleton negatives.
+    check_cover({0, 1, 2}, ({1, 2}, {0, 2}, {0, 1}), 3)
+    check_cover(positive, tuple({vectors[w]} for w in ('01', '10', '11')), None)
+    print('Red addresses: one class at b=1. At b=2 identical pairwise answers, '
+          'minimum two versus no cover')
+    combine.cache_clear()
+
+
+def check_cycles():
+    # The change time of a coordinate is 0 for always true, m for never true.
+    tested = 0
+    for width in range(4):
+        for ell in range(5):
+            m = ell * (width + 1) + 1
+            for times in product(range(m + 1), repeat=width):
+                path = [tuple(t <= i for t in times) for i in range(m)]
+                require(any(path[i] == path[i+ell] for i in range(m-ell)),
+                        ('no constant cycle', ell, width, times))
+                tested += 1
+            # The shorter abstract chain can consist of width+1 plateaux
+            # of length ell, none containing a full cycle.
+            shorter = [(1 << j) - 1 for j in range(width+1) for _ in range(ell)]
+            require(len(shorter) == m-1 and
+                    all(shorter[i] != shorter[i+ell] for i in range(m-1-ell)),
+                    ('shorter chain', ell, width))
+    print('Constant cycles: %d monotone paths on 1 to 5 sides' % tested)
+
+
 # 2. Finite models of the order operations. Leaves other than # stand for
 # truncations. These checks concern induced orders, not acceptance of leaves.
 def full_shapes(forks):
@@ -311,6 +417,9 @@ def check_maximality():
     for feasible, families in groups.items():
         maxima = {x for x in feasible if
                   all(x == y or not below(x, y) for y in feasible)}
+        # All sides at once, even if a nonmaximal placement must move.
+        common = set(universe).intersection(*families)
+        require(maxima <= common, ('simultaneous maxima', feasible))
         for a, b in product(families, repeat=2):
             for start in a:
                 choices = {x for x in maxima if below(start, x)}
@@ -496,6 +605,75 @@ def check_one_bound():
     combine.cache_clear()
 
 
+def check_parity_bounds():
+    """Compare the forbidden lists with the actual tree and context profiles."""
+    b = 4
+    letters = 'abAB#'  # capitals mark the path to a hole
+    universe = small_terms({'q': [(c,) + ('q',)*n
+                                   for c in letters for n in range(3)]}, b)['q']
+
+    def permitted(term):
+        # Inspect labelled addresses, independently of the profile iteration.
+        labels = {}
+
+        def visit(t, x):
+            labels[x] = t[0]
+            for i, child in enumerate(t[1:]):
+                visit(child, x+str(i))
+        visit(term, '')
+        colours = list(labels.values())
+        path = [x for x in labels if labels[x] in 'A#']
+        tree = set(colours) <= set('ab') and colours.count('b') <= 1
+        context = (set(colours) <= set('aA#') and colours.count('#') <= 1
+                   and all(lt(x, y) or lt(y, x) for x, y in combinations(path, 2))
+                   and all(labels[x] == 'A' for y in path for x in labels if lt(x, y))
+                   and not any(labels[x] == '#' and lt(x, y)
+                               for x, y in product(labels, repeat=2)))
+        return tree, context
+
+    # Small forbidden patterns include nonadjacent pairs and triples whose
+    # branching vertex need not be an ambient meet.
+    forbidden = (set(), set())
+    for t in universe:
+        size, pat = as_pattern(t)
+        if size <= 3:
+            for i, ok in enumerate(permitted(t)):
+                if not ok:
+                    forbidden[i].add((pat,))
+
+    def induced(t):
+        return attach(t[0], [induced(child) for child in t[1:]], 3)
+
+    # The unmarked fixed point for the all-zero tree, then the least
+    # family of diagrams over every possible depth of a red point or hole.
+    zero = no_nodes(b)
+    while True:
+        nxt = attach('a', [zero, zero], b)
+        if zero == nxt:
+            break
+        zero = nxt
+
+    def all_depths(end, spine):
+        profile = end
+        while True:
+            nxt = forest_union([end, attach(spine, [profile, zero], b)], b)
+            if nxt == profile:
+                return profile
+            profile = nxt
+
+    profiles = (all_depths(attach('b', [zero, zero], b), 'a'),
+                all_depths(attach('#', [], b), 'A'))
+    for t in universe:
+        size, pat = as_pattern(t)
+        small = set().union(*induced(t))
+        for i, expected in enumerate(permitted(t)):
+            require(expected == forbidden[i].isdisjoint(small)
+                    and expected == ((pat,) in profiles[i][size]),
+                    ('parity bound', t, i))
+    print('Parity bounds: %d ordered terms checked for both sorts' % len(universe))
+    combine.cache_clear()
+
+
 # 4. The 27 rows in the depth-parity example. Use 0 and 1 for E and O,
 # 2 for Z. Check the main-path state assignments for all projected marks.
 def check_parity_example():
@@ -508,7 +686,8 @@ def check_parity_example():
     # The row on whole red trees ends at a red node with state E, giving
     # the same path calculation as that particular context requirement.
     top = (0, 0, 1, 0)
-    join_cases = cuts = 0
+    join_cases = cuts = tight_cuts = 0
+    join_inputs = set()
     for k in range(1, 6):
         z = no_nodes(k)
         while True:
@@ -524,6 +703,19 @@ def check_parity_example():
         require(ctx == combine('A', 0, ctx, z), ('context plateau', k))
         if k > 3:
             continue
+        # The manuscript's sharp counting threshold and its predecessor.
+        threshold = k*(k+1) + 1
+        boundary = tuple(range(0, threshold, k))
+        require(len(boundary) == k+2 and boundary[-1] == threshold-1 and
+                max(j-i-1 for i, j in zip(boundary, boundary[1:])) == k-1,
+                ('sharp predecessor', k))
+        for m in (threshold, threshold+1):
+            for internal in subsets(range(1, m), k):
+                levels = (0,) + internal + (m,)
+                require(max(j-i-1 for i, j in zip(levels, levels[1:])) >= k,
+                        ('tight threshold', k, m, internal))
+                tight_cuts += 1
+        # Retain the original, larger test lengths for the state joins.
         for parity in bits:
             bound = (2*k+5)*(k+1)
             length = bound + (parity - bound) % 2
@@ -553,18 +745,26 @@ def check_parity_example():
                                                  for v in (st[j] ^ 1, st[j+1]))
                             menu = long_rows if j == at else identities
                             require(requirements in menu, 'port transition')
+                        join_inputs.add((k, parity, row, start, n, at))
                         join_cases += 1
-    print('Parity example: %d projected cuts, %d distinct state/port cases'
-          % (cuts, join_cases))
+    require((join_cases, len(join_inputs)) == (646, 608), 'join accounting')
+    print('Parity example: %d projected cuts, %d join executions, '
+          '%d distinct (k, parity, row, start, n, at) inputs'
+          % (cuts, join_cases, len(join_inputs)))
+    print('Tight path lengths: %d projected cuts plus three boundary examples'
+          % tight_cuts)
     combine.cache_clear()
 
 
 def main():
     regular_checks()
+    check_covering()
+    check_cycles()
     check_cuts()
     check_maximality()
     check_displays()
     check_one_bound()
+    check_parity_bounds()
     check_parity_example()
     print('PASS: finite checks only. The unrestricted decision proof is analytic.')
 
