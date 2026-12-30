@@ -1,0 +1,688 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[textwidth=6.20in,textheight=9.10in,centering,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs,enumitem,microtype}
+\usepackage{xcolor}
+\definecolor{linkink}{RGB}{27,45,61}
+\usepackage[colorlinks=true,allcolors=linkink,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Decidability of B(Sigma\_2[<]) Separation and Membership for Regular Languages of Infinite Binary Trees},pdfauthor={Qian Peng and Peiwei Wu}}
+\newtheorem*{mainthm}{Main theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\Sig}{\Sigma_2[<]}
+\newcommand{\Bool}{\mathcal{B}(\Sig)}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\K}{\mathcal K}
+\newcommand{\R}{\mathcal R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\hole}{\#}
+\newcommand{\emb}{\sqsubseteq}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\Age}{\operatorname{Age}}
+\newcommand{\Valid}{\operatorname{Valid}}
+\newcommand{\Short}{\operatorname{Short}}
+\newcommand{\Stop}{\operatorname{Stop}}
+\newcommand{\Plan}{\operatorname{Plan}}
+\newcommand{\Port}{\operatorname{Port}}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\textsc{doi}\,\nolinkurl{#1}}}}
+\setlist{leftmargin=*,topsep=4pt,itemsep=3pt,parsep=0pt}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=5000
+\raggedbottom
+
+\title{Decidability of $\Bool$ Separation and Membership\\
+for Regular Languages of Infinite Binary Trees}
+\author{Qian Peng\thanks{Corresponding author. Email: \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}} \and Peiwei Wu}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Separation and membership for $\Bool$ are decidable for arbitrary regular languages of full infinite binary trees. The input automata may distinguish left from right and use any parity or Rabin acceptance condition. The separating sentences use only letter predicates, equality and strict ancestry. Whenever a separator exists, the procedure constructs one.
+
+At each bound on the lengths of the two quantifier blocks, nonseparability requires a pair of trees that agree on every test within the bound. We certify this agreement by finite tables that generate arbitrarily long increasing chains of theories alternating between the two languages. Each row records two run requirements and a downward closed set of finite induced patterns. To obtain a finite table, we maximize the positive demands on all parts of a cut simultaneously and prove a well-quasi-ordering of the pattern bounds.
+
+Folding the strongly connected components of finite tree grammars yields families of finite trees that display all permitted patterns up to a variable size. This reduces table validity to boundedness questions for weak cost monadic second-order logic on a single tree.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose that a sentence may first name some nodes of an infinite tree and then test every tuple of further nodes. What changes if we can combine the answers to finitely many such questions by an arbitrary Boolean function? Even two questions suffice to distinguish languages for which every single test fails in both directions. The difficulty is to decide whether \emph{some} finite list of questions suffices.
+
+Fix a finite nonempty alphabet $A$. A tree is a map $t\colon\{0,1\}^*\to A$.
+Write $x<y$ for strict ancestry and $x\le y$ for its reflexive closure. A $\Sig$ test has the form
+\[
+                 \exists\bar x\,\forall\bar y\ \theta(\bar x,\bar y),
+\]
+where either block may be empty and $\theta$ is any quantifier-free Boolean combination of letter predicates, equalities and strict ancestry relations. Write $\Bool$ for the finite Boolean combinations of these direction-free tests. A separator of $P$ from $N$ is a language containing $P$ and disjoint from $N$.
+
+\begin{mainthm}
+Given nondeterministic parity or Rabin tree automata for $P$ and $N$, one can decide whether $P$ is separable from $N$ in $\Bool$. On a positive instance one can construct a separating formula. In particular one can decide membership in $\Bool$ and synthesize a definition whenever one exists.
+\end{mainthm}
+
+\subsection{Four trees and two directed comparisons}\label{sec:four}
+
+Over the letters $0,1$, let $R$ say that the root is labelled zero and let $A_0$ say that some cone is entirely zero. Writing $P_0$ for the zero predicate, we have
+\[
+\begin{aligned}
+ R   &\equiv \exists x\,\forall y\,\bigl(P_0(x)\land\neg(y<x)\bigr),\\
+ A_0 &\equiv \exists x\,\forall y\,\bigl(x\le y\ \longrightarrow\ P_0(y)\bigr).
+\end{aligned}
+\]
+Take $P$ to be the language defined by $(R\land A_0)\lor(\neg R\land\neg A_0)$ and put $N=\overline P$. These complementary regular languages are already distinguished by the two answers at block length one.
+
+For a bound $b\ge1$ on each block, write $s\preceq_b t$ if each true test of $s$ within this bound is true in $t$. Let $l_j$ alternate letters by depth, beginning with $j$. Choose $d$ with $2^d>b$ and change the cone at $0^d$ in $l_j$ to all zeros, obtaining $h_j$. The four possibilities are
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Root letter & $A_0$ false & $A_0$ true & Comparison\\
+\midrule
+$0$ & $l_0\in N$ & $h_0\in P$ & $l_0\preceq_b h_0$\\
+$1$ & $l_1\in P$ & $h_1\in N$ & $l_1\preceq_b h_1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+To see both comparisons, take a tuple of existential witnesses in $l_j$. It misses a whole cone at depth $d$. A rooted automorphism of the unlabelled tree sends that cone to the changed one. Use it to transport the witnesses. All letters outside the cone agree because the automorphism preserves depth.
+
+Given a universal tuple in $h_j$, use the inverse automorphism outside the changed cone. Embed its all-zero interior into the unused cone of $l_j$ by starting at a zero node and replacing each edge by a path of length two, with different first directions for siblings. This preserves and reflects ancestry. Every point outside the unused cone is either above the whole cone or incomparable with it, so all relations to the witnesses are preserved. The same quantifier-free matrix therefore holds in $h_j$.
+
+The second row rules out a $\Sig$ separator of $P$ from $N$, and the first rules out the reverse. They use different root letters. The Boolean problem asks whether a \emph{single pair} can agree on all the tests. Here the two coordinates $R,A_0$ preclude such a pair for every $b$.
+
+\subsection{Relation to earlier work}
+
+On finite words, Place and Zeitoun relate Boolean separation to bounded alternation of chains and decide membership at the second Boolean level~\cite[Theorem 6.6 and Corollary 8.2]{pz}. Their separation and covering theorem for level two of the Straubing--Th\'erien hierarchy uses a finite saturation procedure~\cite[Corollary 3.11 and Theorem 5.3]{dot}. For $\omega$-words, Kufleitner and Walter~\cite{kw} decide Boolean membership using the alphabetic topology. Pierron, Place and Zeitoun~\cite{ppz} study quantifier alternation on infinite words by means of chains. On a tree, witnesses can lie in several incomparable cones. A single tuple of witnesses must support the comparisons in all these cones.
+
+For finite trees and forests, Boja\'nczyk and Segoufin~\cite{bs} characterize $\Delta_2$, the intersection of the existential--universal class with its dual. Boja\'nczyk~\cite{boj} decides definability in the temporal logic $\mathrm{EF}+ \mathrm{F}^{-1}$ on unordered unranked finite trees. Goubault-Larrecq and Schmitz~\cite{gs} decide piecewise testable separation of regular finite ranked trees under homeomorphic embedding. Our finite patterns may omit ambient meets, and acceptance is a condition on infinite branches. Clemente and Skrzypczak~\cite{cs} decide separation of regular infinite-tree languages by deterministic or game automata. Here the separator is specified by the signature and the quantifier prefix of its constituent tests.
+
+Our companion preprint~\cite{pw} treats directed $\Sig$ and $\Pi_2[<]$ separation, finite $\Sig$ covering and $\Delta_2[<]$ membership. Its directed construction compresses an accepting continuation while controlling the finite diagrams needed for one return move. For a Boolean separator, a continuation may also have to supply the next existential witnesses. For example, in the regular language of trees with a unique red point, a test can specify its depth $m$ by naming its $m$ ancestors and universally excluding any others. A finite graph unfolding with just one red point at depth $m$ has at least $m+1$ vertices. Repetition along the path would give a shorter path to another red point. In particular, a fixed finite list of graphs cannot preserve all these two-block theories.
+
+\subsection{Proof strategy}
+
+We cut each tree at the witnesses and their branching points. A table row describes the two runs required on a piece and bounds the finite patterns that may occur there. To prove that a table suffices, we build increasing chains of theories alternating between the two automata. A long enough chain must repeat a truth vector. In the converse direction, we move the cuts to maximize the joint set of positive demands on their pieces. This synchronizes two accepting runs without negating a two-block formula under new existential quantifiers.
+
+Two finiteness arguments make the search terminate. A well-quasi-order on the bounds yields a finite basis of rows. A grammar for each bound gives finite displays whose size can grow with the logical tests. We detect a failure of these displays by a cost formula on one tree. This provides a decision procedure for each proposed table, even though we have no advance bound on the size of a sufficient table.
+
+The proof uses only published results. We use the automata theory of Rabin~\cite{rabin} as presented also by Thomas~\cite[Section 6]{thomas}, the well-quasi-order methods of Higman, Kruskal and Nash-Williams~\cite{higman,kruskal,nw,nwlower}, and two decision results for costs~\cite{vb,cklv}. We give the chain, composition and finite-basis arguments here independently of the companion preprint.
+
+\section{Tests, witnesses and cuts}\label{sec:cut}
+
+\subsection{The comparison at a fixed budget}
+
+For each finite colour alphabet used below, let $\F_b$ contain all two-block tests with at most $b$ variables in each block, up to propositional truth tables of the matrices. Fix the variable names for each pair of lengths. This finite list is computable. The true coordinates of an object $p$ form its \emph{theory at budget $b$}. As above, $p\preceq_b q$ means inclusion of these theories, and $p\equiv_b q$ means equality. Increasing $b$ refines both relations. All objects have nonempty domains.
+
+\begin{lemma}[Two-block comparison]\label{lem:game}
+We have $p\preceq_b q$ precisely when each tuple of at most $b$ points of $p$ has an answer in $q$ such that every further tuple of at most $b$ points of $q$ has a reply in $p$ with the same joint atomic diagram.
+\end{lemma}
+\begin{proof}
+A diagram specifies the truth and falsity of all atoms on the named coordinates. Given the replies, transport the existential witnesses and return each universal tuple. Conversely, for a fixed first tuple of $p$, require existentially its diagram and universally that the joint diagram with $b$ further variables be one of those realized over that tuple in $p$. This is a single test in $\F_b$ up to the choice of representative. Its witnesses in $q$ give the required answer. Shorter tuples can be padded and then restricted. Equality accounts for repetitions.
+\end{proof}
+
+Consequently
+\begin{equation}\label{eq:vectors}
+ \begin{aligned}
+ &P,N\text{ have no separator in }\Bool\\[-1pt]
+ &\qquad\Longleftrightarrow\quad
+ \forall b\ge1\ \exists p\in P\ \exists q\in N \quad p\equiv_b q .
+ \end{aligned}
+\end{equation}
+Indeed, a separator uses finitely many tests. Conversely, if the sets of vectors realized in $P$ and $N$ are disjoint, take the disjunction over the vectors realized in $P$. A disjunct specifies every coordinate by its test or its negation. The sets of realized vectors are computable by the effective correspondence between monadic second-order logic (MSO) and tree automata, Boolean closure and decidable emptiness~\cite{rabin,thomas}. This gives the search for a formula. For the opposite answer we need a finite witness for the unbounded quantifier in~\eqref{eq:vectors}.
+
+For comparison, consider a promise domain and two positive combinations of a fixed list of tests, required to give exactly one affirmative answer at each realized vector. Along an increasing edge in the coordinate order, the true answer persists. Thus a partition of this kind must be constant on connected components of the undirected comparability graph. Conversely, each union of components and its relative complement are upward closed on the domain. Each is a disjunction of conjunctions of true coordinates. A single Boolean formula need only be constant at \emph{equal} vectors. For example, on $a<c>b$ with $a,b$ incomparable, one can distinguish $a$ and $b$ by a Boolean formula, although a positive partition cannot assign them different answers.
+
+\subsection{Objects and accepting runs}
+
+We use two sorts. An object of sort $T$ is a full infinite tree. An object of sort $C$ is a context with a hole at a finite address $h$. Keep $h$, give it the new colour $\hole$, and remove its strict descendants. Every other vertex has two children. The one-point context is allowed.
+
+An ordinary colour is a letter together with one bit. The bit is $1$ exactly at strict ancestors of the hole in a context and is always $0$ in a tree. The flag records how a point relates to a future insertion. A point on the path to a hole and a point in a side cone might have the same letter, but only the former will be above the inserted tree. The tests in $\F_b$ now use the colours, equality and $<$. On sort $T$ the extra predicates simplify to letter predicates and constants, so~\eqref{eq:vectors} is unchanged.
+
+Let $\A_i$ have states $Q_i$, initial states $I_i$ and transitions $(q,a,r_0,r_1)$ in direction order, for $i=0,1$. They recognize $P,N$, respectively. For a tree a requirement $d$ is an entrance state $q$. For a context it is a pair $(q,r)$ prescribing the entrance and the state at the hole. Write $L_i(d)$ for the objects admitting a run of $\A_i$ meeting $d$ and accepting on every infinite branch. Transitions ignore flags. At the hole there is no transition. The one-point context therefore requires $q=r$.
+
+These languages have effective regular encodings. Pad the strict descendants of a hole with a fresh colour, and require the shape, the flags and the existence of the specified run by MSO on the full binary tree. The domain of the object excludes padding. We may use maximum-even parity throughout. For a Rabin input, keep a permutation of states in most-recent-first order along each branch. When reading the state at old position $j$, move it to the front. Emit $2j$ if the first $j$ states form an accepting recurrent set and $2j-1$ otherwise. Eventually the $m$ recurrent states occupy the first $m$ places. The largest recurrent old position is $m$, since otherwise its occupant would eventually never move. The greatest recurrent priority thus gives the Rabin verdict. A finite branch monitor passes its updated record down both children.
+
+\subsection{The skeleton and the intervening pieces}
+
+For a finite set $X$ of marked nodes of an object $p$, adjoin the root and the global hole if present. Close under meets, that is, longest common prefixes, to obtain the \emph{skeleton} $S$. For $s$ original points at most $s-1$ new branching points occur in the union of the paths to them. Each is the meet of two original points. Thus
+\[
+                         |S|\le 2|X|+3.
+\]
+At each ordinary $x\in S$ use the two actual child positions $y$ as indices, called \emph{ports}. A port indexes a gap even when $y$ itself belongs to $S$.
+
+\begin{itemize}
+\item If there is no $v\in S$ with $y\le v$, the gap is the full tree at $y$ with all bits reset to zero.
+\item Otherwise there is a unique least such $v$, by meet closure. The gap is the context from $y$ to $v$. Its domain and the test for bit $1$ at an ordinary point are respectively
+\begin{equation}\label{eq:gap}
+        y\le z\ \land\ \neg(v<z),\qquad z<v .
+\end{equation}
+Give $v$ the local colour $\hole$ and retain the ordinary letters elsewhere. For $y=v$ the gap consists of the hole alone.
+\end{itemize}
+
+Write $G_e(p,X)$ for the gap at port $e$. The interior of a tree gap is the whole tree and that of a context gap omits its local hole. The skeleton vertices and the gap interiors partition the object. In particular the global hole never lies in an interior.
+
+The \emph{abstract skeleton} retains the root, the coloured vertices of $S$, two named ports at each ordinary vertex and the next skeleton vertex $v$ of each context port. It forgets left and right. To fill it, order each pair of ports, attach a gap of the indicated sort at each port and substitute the object at the next vertex into each local hole. The resulting object has the original sort. Recompute its global flags. Only the skeleton vertices must remain fixed under this operation. A port that originally gave a one-point context may now carry a longer context.
+
+\begin{lemma}[Composition]\label{lem:compose}
+Fix an abstract skeleton.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If corresponding fillings satisfy $\preceq_b$ gap by gap, the resulting objects satisfy $\preceq_b$, even when they order the ports differently.
+\item Suppose each choice of at most $b$ points in a new gap interior has a copy in its old interior preserving colours and preserving and reflecting strict ancestry. Then each selection of at most $b$ points in the new object has such a copy in the old object over all skeleton vertices.
+\item A skeleton run assigns states to skeleton vertices and entrance states to ports. It satisfies the global requirement and uses legal transitions in a chosen port order. Each tree gap requires its port state and each context gap additionally requires the state at the next vertex as exit. Accepting runs on the fillings meeting these requirements give an accepting run on the whole object. Every accepting run restricts to such data.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Copy the skeleton vertices. For (i) play Lemma~\ref{lem:game} in each gap, using the empty first tuple in any unused gap. The special colour prevents a reply to an interior point from landing at the local hole. For (ii) take the indicated copies in the separate interiors.
+
+In either construction a point in a context interior is above the object inserted at the next vertex precisely when its local bit is $1$. Otherwise it is incomparable with that object. Points in disjoint branches are incomparable. The global bit of an interior point is $1$ precisely when its local bit is $1$ and the next vertex lies weakly above the global hole. In a tree all global bits are zero. These observations preserve the colours and every relation between pieces, including the relations to all fixed vertices.
+
+For (iii) join the runs at equal states. There are only finitely many joints. Every infinite branch eventually stays in a single filling, and parity and Rabin acceptance ignore finite prefixes. The same observation proves the assertion about restriction.
+\end{proof}
+
+\subsection{Naming a cut by a two-block formula}\label{sec:name}
+
+Fix a cut. Name all skeleton vertices and the two child positions of each ordinary skeleton vertex. Record the complete atomic diagram of these parameters, including any equalities between child positions and vertices. Require universally that the root has no ancestor and that no node intervenes on a named child edge. The two distinct children exhaust the choices at that vertex. At a split, the diagram puts the two departing branches in distinct child cones, forcing the meet. It also determines the least subsequent skeleton vertex at each context port and the absence of any such vertex at a tree port. In sort $C$ the global hole is named. The parameters thus describe the cut up to a possible exchange of the two directions at each vertex.
+
+Once these parameters are fixed, the domain and colours of each gap are quantifier-free by~\eqref{eq:gap} and the tree case. To relativize a two-block test to a gap, require membership of the existential tuple in that domain and guard the universal matrix by membership of the universal tuple. This preserves the prefix. In particular a single two-block sentence can assert that \emph{there exists a placement of the cut satisfying a finite conjunction of gap tests}. Rename bound variables, merge the first blocks with the parameter choices and then merge the universal blocks. Both occurrence and absence of a specified finite induced pattern are admissible gap tests, since each uses just one block.
+
+\section{A well-quasi-order on pattern bounds}\label{sec:bounds}
+
+The universal tuple may form a forest and may have more than two minimal points. Yet its meet closure is binary. We exploit this by storing only rooted binary patterns, for which we can use finite tree grammars.
+
+Let $\K$ be the set of nonempty finite rooted trees of outdegree at most two over the common colours. Any colour can occur at any arity. Write $u\emb v$ if there is an injection preserving colours and preserving and reflecting strict ancestry. The target may also be an infinite object. An embedding may skip the ambient root, stretch edges, exchange the two directions and omit meets. We use ordered children to write terms and forget their order in comparisons. Define the restricted age
+\[
+                     \Age(p)=\{u\in\K:u\emb p\}.
+\]
+A \emph{bound} is a downward closed subset $D$ of $\K$. Write $D_{\le k}$ for the patterns in $D$ on at most $k$ vertices.
+
+\begin{lemma}[Finite presentations and finite bases]\label{lem:wqo}\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every bound admits a finite forbidden set $F\subseteq\K$ with
+\begin{equation}\label{eq:forbid}
+           D=D_F=\{u\in\K:\text{ there is no }f\in F\text{ with }f\emb u\}.
+\end{equation}
+From $F$ one can construct a finite tree grammar for $D_F$ and a regular test of $\Age(p)\subseteq D_F$.
+\item The bounds are well-quasi-ordered by inclusion.
+\end{enumerate}
+\end{lemma}
+
+The second assertion concerns sets of patterns. In general a well-quasi-order on elements alone does not imply that their downward closed sets are well-quasi-ordered by inclusion. We give both arguments, since the grammar used for the second will also produce the finite displays in Section~\ref{sec:displays}. We use the minimal bad sequence method of Nash-Williams~\cite{nw,nwlower}. The component construction is related to the description of tree ideals in~\cite[Section 5]{gs}.
+
+\begin{proof}
+A sequence is \emph{bad} if no earlier entry is below a later one. A quasi-order is a well-quasi-order if it has no infinite bad sequence. We recall three useful facts.
+
+First, finite disjoint unions and finite products preserve this property. For a single coordinate there is an infinite nondecreasing subsequence. Indeed, some entry is below infinitely many later entries, since otherwise one could recursively avoid the finitely many successors of every entry chosen so far and produce a bad sequence. Restrict to those later entries and iterate. Repeat for each coordinate of a product.
+
+Second, finite subsets are well-quasi-ordered by domination, where every member of the first set must be below some member of the second. This also follows from Higman's lemma~\cite{higman} by listing the sets. Directly, in a bad sequence of finite sets, some element of the first set is below nothing in infinitely many later sets. Restrict to these sets and repeat. The chosen elements would form a bad sequence.
+
+Third, suppose finite descriptions have a natural number size and finitely many immediate subdescriptions, each smaller in size and below the parent in the quasi-order. If an infinite bad sequence exists, choose its terms successively of least size permitting an infinite bad continuation. The immediate subdescriptions of the chosen terms form a well-quasi-ordered set. Otherwise take a bad sequence of them with strictly increasing parent indices, possible since each finite prefix has only finitely many subdescriptions. Keep the original sequence up to but excluding the first such parent, then append the new sequence. An earlier retained term below a new one would be below its parent. This gives a bad continuation with a smaller first replacement, a contradiction.
+
+\smallskip
+\noindent\emph{Patterns.}
+Apply the third fact to finite trees with their child subtrees. In a minimal bad sequence pass to a fixed root colour and arity. The child tuples are well-quasi-ordered by the first fact. Comparable tuples give comparable trees by joining the embeddings under the root. This is the bounded-arity instance of the tree argument of Kruskal and Nash-Williams~\cite{kruskal,nw}. Now the upward complement of $D$ has finitely many generators. Otherwise one could successively choose a pattern outside the upward closure of all previous choices. This proves~\eqref{eq:forbid}.
+
+Occurrence of a fixed pattern is existential first-order. Specify all colours, distinctness, ancestry and incomparability. By transitivity, $\Age(p)\subseteq D_F$ is exactly absence of all patterns in $F$, a regular test. To recognize $D_F$ on finite terms, let $r$ be the largest forbidden size, or zero if $F$ is empty. At each vertex a bottom-up automaton stores all induced diagrams on at most $r$ distinct points in its subtree, including forests and the empty selection. Combine selections in distinct children as incomparable and optionally add the root above both. Truncate to size $r$. Allow zero, one or two children. This finite computation detects every forbidden pattern. Reversing the transitions gives the desired grammar.
+
+\smallskip
+\noindent\emph{Folding a grammar.}
+Write the rules as $q\to a(q_1,\ldots,q_j)$ with $0\le j\le2$. There are finitely many initial nonterminals. Delete unproductive nonterminals and rules that use them. Draw edges from each left side to its child nonterminals and process the strongly connected components in reverse topological order.
+
+Associate a finite expression $E$ to a component. Collect its rules, forget their left sides, replace a child in the same component by a star $*$ and replace every other child by its already constructed expression. A star means a recursive use of the expression in which it occurs. In particular a star in a lower expression refers only to that lower expression. Write $L(E)$ for the finite terms so generated. Each expression is productive and has an \emph{exit}, a rule with no star among its immediate children. In a finite derivation a deepest occurrence of the component must use an exit.
+
+For every nonterminal $q$ of this component we claim
+\[
+                       {\downarrow}L(q)={\downarrow}L(E),
+\]
+where closure is inside $\K$. Forgetting states gives one inclusion. For the other, take a finite derivation in $E$. Travel from $q$ to a source of its first rule along a path in the component. Realize this path by a context, filling unused children productively. At the end use the chosen rule. Induction on the size of the derived term embeds each required child term into a derivation from the actual child state, whether in this component or a lower one. The extra paths are skipped by the embedding and distinct children stay incomparable. Thus every term of $L(E)$ embeds into one from $q$. In the grammar of a bound, the union of $L(E)$ over initial components therefore equals $D_F$ after forgetting presentations. It contains the original language and lies in its downward closure.
+
+\smallskip
+\noindent\emph{Comparing expressions.}
+Order the expressions by inclusion of $\mathord{\downarrow}L(E)$. Each immediate lower expression is below its parent, because its terms can be used in the indicated slot with all other slots filled productively. Count the size of the expanded finite syntax, treating a star as a single symbol. In a minimal bad sequence the third fact now shows that the immediate lower expressions are well-quasi-ordered.
+
+Compare rules having the same colour, arity and star positions by comparing corresponding lower expressions. This is a finite union of products of well-quasi-orders. By finite-set domination some earlier rule set is dominated by a later one. This implies inclusion of the downward languages. For each finite derivation in the earlier expression, choose a dominating first rule. At a lower child use the corresponding inclusion, and at a star apply induction to the smaller derivation. Joining the resulting embeddings gives an embedding into a term of the later expression. This contradicts badness. Applying finite-set domination once more to the initial expressions gives (ii), including the empty union.
+\end{proof}
+
+\begin{lemma}[Returning arbitrary tuples]\label{lem:return}
+Let $w,g$ have the same sort. If $\Age(w)\subseteq D$ and $D_{\le 2b}\subseteq\Age(g)$, every selection of at most $b$ interior points of $w$ has an induced coloured copy in the interior of $g$.
+\end{lemma}
+\begin{proof}
+For $s>0$ distinct selected points add their meets, without adjoining a separate root. The result has a minimum and outdegree at most two. Indeed, two distinct children of a point in the same physical direction would have a meet strictly between them and their parent. The resulting pattern has at most $2s-1$ vertices. It lies in $D$ and embeds in $g$. Restrict to the original points. No ordinary colour maps to $\hole$. An empty selection needs no reply.
+\end{proof}
+
+For instance, three incomparable positions can be treated by adding at most two meets and then forgetting both. Reflection of ancestry is essential here, since a universal matrix can distinguish incomparable points from comparable ones.
+
+\section{Finite tables for alternating chains}\label{sec:tables}
+
+A row $R=(\sigma,d_0,d_1,D)$ consists of a sort $\sigma\in\{T,C\}$, one requirement for each automaton in that sort, and a bound given by~\eqref{eq:forbid}. Put
+\[
+       H_i(R)=\{p\in L_i(d_i):\Age(p)\subseteq D\}.
+\]
+Call the row \emph{true} when
+\begin{equation}\label{eq:true}
+ \forall b\ge1\ \exists p_0\in H_0(R)\ \exists p_1\in H_1(R)
+                   \quad p_0\equiv_b p_1 .
+\end{equation}
+Truth is the property we wish to recognize. The test below asks about just one object at a time.
+
+Fix a finite table $\R$ of rows. Given $R\in\R$, an object $p$ of its sort and a set $X$ of marks, a \emph{plan} assigns a row $R_e\in\R$ of the appropriate sort to each port of the cut. It also gives a skeleton run for each automaton as in Lemma~\ref{lem:compose}(iii). The runs must meet $d_0,d_1$ globally and induce precisely the requirements of $R_e$ at each port. They may order the two ports independently at every vertex. The skeleton colours and connections are fixed. Neither run is required to agree with a particular accepting run on $p$, and the plan specifies no run inside a gap.
+
+Let $D_e$ be the bound of $R_e$. The plan is \emph{adequate at $k$} when
+\begin{equation}\label{eq:adequate}
+        (D_e)_{\le k}\subseteq\Age(G_e(p,X))
+                      \qquad\text{for every port }e .
+\end{equation}
+The direction of inclusion follows from the return move. A future filling may realize any of the indicated small patterns. Each such pattern must already have a copy in the original gap.
+
+A table \emph{passes} if for every row $R$ and each $i=0,1$ it satisfies
+\begin{equation}\label{eq:test}
+ \begin{aligned}
+ &\forall k\ge1\ \exists p\in H_i(R)\
+      \forall X\subseteq\dom(p)\ \text{with } |X|\le k\\
+ &\hspace{76pt} \exists\text{ a plan for }(R,p,X)\text{ adequate at }k .
+ \end{aligned}
+\end{equation}
+The same object $p$ must serve all choices of $X$ at this $k$. The plan can depend on $X$.
+
+\subsection{From a passing table to a common theory}
+
+The example in Section~\ref{sec:four} shows why two independently realized inequalities do not suffice. Instead we use a fixed skeleton to extend a whole alternating chain, one comparison at a time.
+
+\begin{proposition}[Soundness]\label{prop:sound}
+Every row of a finite table passing~\eqref{eq:test} is true.
+\end{proposition}
+\begin{proof}
+Fix $b\ge1$. Simultaneously for all rows $R$ and both starting sides $i$, we prove by induction on $m\ge1$ that there is a chain
+\[
+  p^1\preceq_b p^2\preceq_b\cdots\preceq_b p^m,\qquad
+  p^j\in H_{(i+j-1)\bmod 2}(R).
+\]
+For $m=1$ use~\eqref{eq:test}. Suppose $m\ge2$. Let $f$ be the largest forbidden size for $R$, or zero for an empty forbidden list. Choose
+\[
+             k\ge\max\{1,b|\F_b|,2b,2f\}.
+\]
+Take $p^1$ from~\eqref{eq:test}. In $p^1$ choose one existential tuple for every true test in $\F_b$ and mark their union $X$. Since $|X|\le b|\F_b|$, there is an adequate plan.
+
+At every port $e$ take the induction chain of length $m-1$ for $R_e$ beginning on side $1-i$. To build $p^j$ for $2\le j\le m$, insert the $(j-1)$-st member of each of these chains into the abstract skeleton, with the port ordering of the required side. Lemma~\ref{lem:compose}(iii) gives the prescribed accepting run. Part (i) gives all comparisons from $p^2$ onward.
+
+Every inserted filling has age contained in its $D_e$. By~\eqref{eq:adequate}, Lemma~\ref{lem:return} and Lemma~\ref{lem:compose}(ii), any selection of at most $\max\{b,f\}$ points of any assembled object embeds back into $p^1$ over the skeleton. A forbidden pattern for $R$ would thus occur in $p^1$, which is impossible. This proves the bound for each assembled object. For the first comparison, use the marked witnesses on the skeleton of $p^2$. Every universal tuple returns to $p^1$ over these witnesses. Hence all the true tests of $p^1$ hold in $p^2$, completing the induction.
+
+The theory can strictly increase at most $|\F_b|$ times. With $m=|\F_b|+2$ some adjacent terms agree and belong to opposite sides of $R$. This gives~\eqref{eq:true} for the chosen $b$, and $b$ was arbitrary.
+\end{proof}
+
+Even if a port uses its own row, the induction decreases the chain length. Its base consists of actual accepted objects. We never have to infer parity acceptance from an infinite unfolding of a cyclic choice of rows.
+
+\subsection{Maximal simultaneous demands}
+
+For the converse we need compatible skeleton runs on two objects. Transferring a conjunction of gap tests between them may introduce extra true tests. Negating an arbitrary two-block test inside the assertion that a cut exists could introduce a third block. Instead we enlarge the conjunction on \emph{all} ports at once and allow the cut to move.
+
+\begin{lemma}[Maximal choice of marks]\label{lem:max}
+Let $n\ge k\ge1$. There is a computable $B(k,n)$ with the following property. If $p_0\equiv_{B(k,n)}p_1$, start from any cut with at most $k$ marks in either $p_i$. There are placements of its named skeleton and ports in both objects with the same diagram such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item corresponding new gaps agree at budget $n$,
+\item each new gap has exactly the patterns of size at most $k$ of the corresponding original gap in $p_i$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+There are finitely many cut diagrams, since there are at most $s=2k+3$ vertices and $2s$ child parameters. For a fixed diagram use a coordinate $(e,\varphi)$ for each port $e$ and $\varphi\in\F_n$. It is true at a placement if the gap at $e$ satisfies $\varphi$. Call a set $J$ of coordinates feasible in an object if some placement makes at least the coordinates of $J$ true.
+
+By Section~\ref{sec:name}, feasibility of each $J$ is a two-block test. We may take
+\[
+                       B(k,n)=3s+1+2s\,n\,|\F_n| .
+\]
+Indeed we need at most $3s$ parameters, one universal variable for all root and child checks, and at most $n$ variables per block for each of $2s|\F_n|$ coordinates. Thus the two objects have exactly the same feasible sets for this diagram.
+
+Enlarge the entire true set at the original placement to an inclusion-maximal feasible set $J^*$. Any placement realizing $J^*$ in either object has true set exactly $J^*$, since any extra true coordinate would contradict maximality. This proves (i). For a pattern with at most $k$ points, both its occurrence and its absence are tests in $\F_n$ up to truth tables. Whichever held in the initial gap is among the retained demands. This proves (ii).
+\end{proof}
+
+\subsection{Extracting finitely many rows}
+
+\begin{proposition}[Completeness]\label{prop:complete}
+There exists a finite table passing~\eqref{eq:test} such that every true row has a row in the table with the same sort and requirements and a bound contained in its own.
+\end{proposition}
+\begin{proof}
+For each sort and pair of requirements the bounds of true rows form an upward closed family under inclusion. By Lemma~\ref{lem:wqo}(ii) it is generated by finitely many of its members. Otherwise choose successively a true bound containing none of the previously chosen bounds, producing a bad sequence. Take the union of the generating rows over the finitely many sorts and requirements, using finite forbidden presentations. Call this table $\R$. We construct it here only to prove existence.
+
+Suppose~\eqref{eq:test} fails at $R,i,k$. For every $n\ge k$ use~\eqref{eq:true} to choose $p_j^n\in H_j(R)$, $j=0,1$, with $p_0^n\equiv_{B(k,n)}p_1^n$. Since the test fails, there is a choice $X_n$ of at most $k$ marks in $p_i^n$ admitting no adequate plan. Pass to an unbounded subsequence with a fixed named diagram, using the same port indices. Apply Lemma~\ref{lem:max} for each $n$.
+
+Restrict accepting runs of the two objects at the \emph{new} placements. By another subsequence fix both skeleton runs, including their port orders and requirements. These finite assignments are also legal on the original diagram, which has the same colours and incidences. The physical directions in that diagram do not constrain the two port orders in a plan.
+
+At each port $e$ the new gaps $w_{0,e}^n,w_{1,e}^n$ have fixed requirements $d_{0,e},d_{1,e}$, satisfy them, and agree at budget $n$. There are finitely many ports and countably many binary patterns. By a diagonal subsequence arrange that occurrence of each pattern at each port stabilizes. Both sides have the same eventual value, since occurrence of a fixed pattern is tested at all sufficiently large budgets. Let $A_e$ be the downward closed set of eventually present patterns.
+
+We need containment of the \emph{whole} age of the gaps in $A_e$. Pointwise stabilization by itself would not suffice. Write $A_e=D_{F_e}$ by Lemma~\ref{lem:wqo}(i). Eventually every member of the finite list $F_e$ is absent on both sides, so
+\[
+                  \Age(w_{j,e}^n)\subseteq A_e
+                  \qquad (j=0,1)
+\]
+for all sufficiently large indices. The unbounded budgets of agreement now prove truth for the gap requirements with bound $A_e$. Choose a generating row in $\R$ with these requirements and bound $D_e\subseteq A_e$.
+
+For large enough indices all patterns in $(D_e)_{\le k}$ occur in the new gaps, simultaneously at all ports. Lemma~\ref{lem:max}(ii) transfers these occurrences to the original gaps at $X_n$. The generating rows and the fixed skeleton runs therefore give an adequate plan on the original cut. If there are no ports, the skeleton runs alone already give a plan. Both cases contradict the choice of $X_n$.
+\end{proof}
+
+Call a row \emph{initial} if it has sort $T$ and requirements $q_i\in I_i$. We have proved the certificate criterion
+\begin{equation}\label{eq:certificate}
+\begin{aligned}
+ &P,N\text{ have no separator in }\Bool\\
+ &\quad\Longleftrightarrow\quad
+ \text{some finite table passes \eqref{eq:test} and contains an initial row}.
+\end{aligned}
+\end{equation}
+Indeed, choose fixed initial states on an unbounded subsequence in~\eqref{eq:vectors}. With the unrestricted bound $\K$ these give a true row, so Proposition~\ref{prop:complete} applies. Conversely, apply Proposition~\ref{prop:sound} to the initial row and use~\eqref{eq:vectors}. Empty initial sets cause no exception.
+
+\section{Displaying all small patterns of a bound}\label{sec:displays}
+
+The size $k$ in~\eqref{eq:adequate} varies. To decide the table test, we need a uniform way to ask whether a gap contains all allowed patterns up to that size. Quantifying a pattern of arbitrary size and then a binary embedding relation into the gap would go beyond monadic logic. Instead we construct finitely many families of sample trees. A sufficiently large sample from each family displays all the required patterns. We will be able to detect a \emph{failure} of this condition using only positive cardinality predicates.
+
+We use cost weak monadic second-order logic (cost WMSO) on the padded binary tree. Individual variables range over positions, monadic variables over finite sets of positions. One common parameter $c\in\N$ occurs only in atoms $|Z|\le c$ in positive polarity. Here $\N$ includes zero. A display of a term in a gap is an embedding under $\emb$. Its root may be anywhere in the gap.
+
+\begin{lemma}[Finite displays]\label{lem:displays}
+Given $F$ and $D=D_F$, one can construct a predicate $M_D(g,c)$ on gaps and a computable integer $h_D(c)$ such that
+\begin{equation}\label{eq:scale}
+\begin{aligned}
+ M_D(g,c) &\ \Longrightarrow\ D_{\le c}\subseteq\Age(g),\\
+ D_{\le h_D(c)}\subseteq\Age(g)&\ \Longrightarrow\ M_D(g,c).
+\end{aligned}
+\end{equation}
+The predicate is nonincreasing in $c$. Its negation is expressible in cost WMSO on the single ambient tree with the parameters of the gap.
+\end{lemma}
+
+\begin{proof}
+Use the component expressions of Lemma~\ref{lem:wqo}. For each expression $E$ we define finitely many kinds of finite samples in $L(E)$, together with a condition of being \emph{tall at $c$}. The two inductive requirements are as follows.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $t\in L(E)$ with $|t|\le c$, there is a kind $K$ such that \emph{every} sample of kind $K$ tall at $c$ contains $t$ under $\emb$.
+\item For each kind we can construct a finite sample tall at $c$.
+\end{enumerate}
+Induct on the nesting of the expressions. Decorate each rule by choosing independently one available kind for each lower child. Each such slot must contain a sample of its chosen kind. In a tall sample all these lower samples must themselves be tall at $c$. Stars still refer to $E$. Productivity ensures that there is a decorated exit.
+
+\smallskip
+\noindent\emph{No recursive child.}
+If no rule has a star, take one kind for each decorated exit. Its samples consist of this rule with the prescribed lower samples. The inductive requirements for the children give (i) and (ii), with no further height condition.
+
+\smallskip
+\noindent\emph{At most one recursive child, with at least one recursive rule.}
+Make a fixed list containing every decorated one-star rule once. Compose the rules through their unique stars to form one round. There is one kind per decorated exit. A sample repeats the round a finite number of times and finishes with that exit. Tallness requires strictly more than $c$ complete rounds.
+
+A derivation of $t$ traces a path of at most $c$ one-star rules followed by an exit. Choose decorations for its lower terms by (i) at the lower expressions. Use the kind of the resulting exit. In any tall sample of this kind, select the successive path vertices at the prescribed entries of successive rounds and the exit at the end. Each selected side tree embeds by induction and is incomparable with the continuation below its attachment. Skipping the other path positions therefore preserves and reflects order. Taking $c+1$ rounds and using (ii) for the lower slots constructs a tall sample.
+
+\smallskip
+\noindent\emph{A rule with two recursive children.}
+A single path would force the two children to compete for the same continuation. Instead form a fixed finite binary tree with one leaf for each decorated rule, including all exits. At internal vertices use a fixed two-star rule. It has no lower child because the arity is at most two. At each leaf put its designated rule. The stars of these designated rules are the continuations of the resulting round. There are at least two continuations.
+
+There is one kind. At entry and at each continuation one may expand a new round or stop with a fixed decorated exit. Only finite expansions are samples. For tallness require strictly more than $c$ rounds on the line to every stop. An exit placed \emph{inside} a round is not a stop. Expanding all continuations for $c+1$ rounds and then stopping gives a finite tall sample, using tall lower samples throughout.
+
+To embed $t$, follow its derivation. At each rule decorate the lower terms by induction and select the position for that rule in the current round. Continue separately at its recursive children. Along each line at most $c$ rounds are needed. A stop before any needed round would violate tallness. The lower terms embed in their designated slots, and distinct children lie in incomparable subtrees. This proves (i) and (ii) also in the branching case.
+
+\smallskip
+\noindent\emph{Combining the kinds.}
+Every round uses actual rules of a folded expression. Folding before building rounds matters, since successive choices in a round may have had different source states in the original component. Lemma~\ref{lem:wqo} ensures that all samples of initial expressions belong to $D$.
+
+List the kinds of all initial expressions. Define $M_D(g,c)$ to mean that for each listed kind some sample tall at $c$ is displayed in $g$. Displays of different kinds may overlap. Property (i) gives the first implication of~\eqref{eq:scale}. For the second, let $h_D(c)$ be the largest size among the particular tall samples constructed in (ii). For an empty list take $h_D(c)=0$ and the conjunction to be true. Increasing $c$ only strengthens tallness.
+
+\smallskip
+\noindent\emph{Reading an annotated display.}
+For a fixed kind $K$, first omit all height conditions. The constructions above are a finite regular grammar with annotations. Give each occurrence of an expression in the expanded syntax its own identifier. Recursive continuations keep this identifier. A lower slot changes it and can never return to the old one on that path. Distinguish rule positions within a round, starts of rounds, exits within a round and stops. In the one-star case the first rule of the list starts a round and the final chosen exit is a stop. In the two-star case the root of the binary arrangement starts a round and only the exit used in place of an entire new round is a stop. A nonrecursive component uses neither annotation.
+
+Let $Y$ be the finite set of displayed vertices. Require a unique minimum, and define immediate successors in $Y$ by ancestry with no intervening $Y$-point. A finite tuple $\lambda$ of unary sets records the annotations, rule choices and the order of the at most two successor slots. Check the root kind, the colours and the exact successor lists. Call this WMSO test $\Valid_K(g,Y,\lambda)$. It uses no cardinality bound. The induced strict order is the transitive closure of these successor edges, so the test checks reflection as well as preservation of ancestry. It needs no binary map variable.
+
+For a stop $s$ of identifier $a$, let $Z_s$ consist of the strict $Y$-ancestors of $s$ marked as round starts of identifier $a$ for which every displayed point from that ancestor through $s$ has identifier $a$. Membership in $Z_s$ is a WMSO predicate. Each round on the continuation line contributes exactly one start. No round belonging to a surrounding component is counted.
+
+Use the inclusion $Z_s \subseteq Z$, explicitly $\forall u (u \in Z_s \to u \in Z)$, and define
+\begin{equation}\label{eq:short}
+\begin{aligned}
+ \Short(Y,\lambda,c)
+   &\ \equiv\ \exists s\,\exists Z\,
+       \bigl(\Stop(s)\land Z_s \subseteq Z\land |Z|\le c\bigr),\\
+ \neg M_D(g,c)
+   &\ \equiv\ \bigvee_K\ \forall Y\,\forall\lambda\,
+   \bigl(\neg\Valid_K(g,Y,\lambda)\lor\Short(Y,\lambda,c)\bigr).
+\end{aligned}
+\end{equation}
+The smallest possible witness is $Z_s$ itself, so such a superset exists exactly when the line has at most $c$ starts. A line of zero rounds is detected by the empty set. Without stops the first formula is false. On a finite valid sample every line following recursive continuations ends at a stop, so the second formula detects precisely the absence of a tall display of some required kind. The only cardinality atom occurs positively.
+
+All sets here are finite subsets of the same padded tree. Its ordered child relations define ancestry in WMSO by a finite path. Read the gap domain, local flags and virtual hole using~\eqref{eq:gap}. Separate displays may use the same position, including a vertex that serves as a local hole. This completes the translation.
+\end{proof}
+
+\subsection{Why the count starts afresh in a lower component}\label{sec:grammar-example}
+
+Consider the bound on colours $a,b$ forbidding a $b$ strictly above another $b$. A grammar with initial nonterminal $V$ is
+\[
+\begin{aligned}
+ U&\to a\mid a(U)\mid a(U,U),\\
+ V&\to a\mid a(V)\mid a(V,V)\mid b\mid b(U)\mid b(U,U).
+\end{aligned}
+\]
+A $V$-round uses a binary arrangement of $a$-vertices to house its six rules. At the $a(V,V)$ slot both children continue in $V$, whereas at $b(U,U)$ they start separate $U$-samples. Counting every path to a leaf would detect a short path at a zero-child slot even in a large expansion. Counting starts of both components together would let a long $V$-prefix conceal a short $U$-sample. The stop and identifier conditions in~\eqref{eq:short} avoid both errors.
+
+\section{Deciding table validity and synthesizing a formula}\label{sec:algorithm}
+
+\subsection{A cost for failure on one object}
+
+Fix a table $\R$ and $R\in\R$. A successful plan needs large displays. To use a positive upper bound on the size of a set, we express that every proposed plan fails. With $\pi$ ranging over finite annotations for a plan, let $D_e(\pi)$ denote the bound of the row assigned to port $e$. On a padded object $p$ the failure condition is the cost WMSO sentence
+\begin{equation}\label{eq:phi}
+\begin{aligned}
+ \Phi_R(p,c)\ \equiv\ \exists X\ \big[&
+      X\subseteq\dom(p)\ \land\ |X|\le c\\
+   &{}\land\ \forall\pi\,\big(\neg\Plan_R(p,X,\pi)\\
+   &\quad{}\lor\ \exists e\,\big[
+       \Port(e)\land\neg M_{D_e(\pi)}(G_e(p,X),c)\big]\big)\big].
+\end{aligned}
+\end{equation}
+
+The skeleton can be a field of $\pi$. Require it to consist exactly of $X$, the mandatory vertices and their pairwise meets. Meets are definable by the greatest common ancestor condition. Encode vertex states, port states, row indices and each side's swaps by finitely many finite sets. A child position indexes a port uniquely because it has one parent. When it is also a skeleton vertex, separate sets record the two roles. The predicate $\Plan_R$ checks the assignments, the finite transitions and all entrance and exit equalities. At a port select the appropriate instance of~\eqref{eq:short} by a finite disjunction over row labels. A valid plan with no ports makes the universal clause false for that $X$, as it should.
+
+These structural tests are independent of $c$. After expanding~\eqref{eq:short}, the only cardinality atoms are $|X|\le c$ and $|Z|\le c$. Both occur positively. Quantification is over individual positions and finite unary sets of a single tree. The regular constraint $p\in H_i(R)$ remains outside the sentence. In particular no weak monadic formula is asked to verify an arbitrary parity condition on an infinite run.
+
+Write $f_R(p)$ for the least $c\in\N$ satisfying~\eqref{eq:phi}, with value $\infty$ if there is none. Satisfaction is increasing in $c$. For each side we claim
+\begin{equation}\label{eq:unbounded}
+   \text{\eqref{eq:test} holds for }R,i
+       \quad\Longleftrightarrow\quad
+   f_R\text{ is unbounded on }H_i(R).
+\end{equation}
+For the forward implication fix $c$ and apply~\eqref{eq:test} at
+\[
+ k=\max\bigl(\{1,c\}\cup\{h_D(c):D\text{ occurs in }\R\}\bigr).
+\]
+In the resulting $p$, every $X$ of size at most $c$ admits an adequate plan. The second implication of~\eqref{eq:scale} yields $M_D$ in each gap of that plan. Thus $\Phi_R(p,c)$ is false and $f_R(p)>c$. Conversely, for a given $k\ge1$ choose $p\in H_i(R)$ with $f_R(p)>k$. The failure of~\eqref{eq:phi} at $k$ gives for every such $X$ a valid plan with every $M_D$ true. The first implication of~\eqref{eq:scale} yields~\eqref{eq:adequate}.
+
+\subsection{The boundedness decision}
+
+For functions into $\N\cup\{\infty\}$, write $f\preceq g$ when $f$ is bounded on every subset on which $g$ is bounded. Let $\chi_H$ take value $0$ on $H$ and $\infty$ elsewhere. We decide
+\begin{equation}\label{eq:dominate}
+                          f_R\preceq\chi_{H_i(R)} .
+\end{equation}
+The bounded sets of the right-hand function are exactly the subsets of $H_i(R)$. Thus~\eqref{eq:dominate} holds precisely when $f_R$ is bounded on $H_i(R)$. In particular, if $H_i(R)=\varnothing$, boundedness is vacuous, \eqref{eq:dominate} is true and both sides of~\eqref{eq:unbounded} are false. There is no object to choose in~\eqref{eq:test}. A single value $\infty$ on a nonempty $H_i(R)$, on the other hand, already witnesses unboundedness.
+
+Two published results give the required algorithm.
+\begin{enumerate}
+\item Vanden Boom~\cite[Theorem 2, Section 4.3]{vb} effectively translates cost WMSO on infinite trees to weak cost automata up to equivalence of boundedness on every subset. The padded alphabet here is finite and every symbol has arity two. Use the weak B-automaton form. The translation need not preserve exact numerical values.
+\item Colcombet, Kuperberg, L\"oding and Vanden Boom~\cite[Theorem 7, pp.~225--226]{cklv} decide $f\preceq g$ with an alternating B-co-B\"uchi automaton for $f$ and a counter-free parity automaton for $g$. A weak B-automaton has only finitely many changes of accepting mode on a play. After storing transition priorities in the target states if necessary, declaring the rejecting mode bad gives a co-B\"uchi condition with unchanged counter actions, as in the remark at the end of Section~2.2 of~\cite{cklv}. The function $\chi_{H_i(R)}$ is given by the ordinary parity automaton for the regular language $H_i(R)$.
+\end{enumerate}
+By~\eqref{eq:unbounded}, a row passes for a side exactly when the decision in~\eqref{eq:dominate} is negative. Taking the opposite answer to this decision leaves the positive polarity of every cost atom in~\eqref{eq:phi} intact. There are finitely many rows and two sides, so the entire table test terminates.
+
+\subsection{The two searches}
+
+\begin{proof}[Proof of the main theorem]
+At each stage $s=1,2,\ldots$ perform two finite computations.
+\begin{enumerate}
+\item Compute the vectors of $\F_s$ realized in $P$ and $N$. If the sets are disjoint, return the formula constructed after~\eqref{eq:vectors}, simplifying auxiliary colours on trees.
+\item Enumerate tables of at most $s$ rows whose forbidden lists are subsets of the finite pattern universe through size $s$. Keep those containing an initial row. Decide~\eqref{eq:test} for each by~\eqref{eq:dominate}. If any passes, return nonseparability.
+\end{enumerate}
+If a separator exists, the first computation eventually finds one by~\eqref{eq:vectors}. Otherwise~\eqref{eq:certificate} guarantees a finite passing table with finite forbidden lists, so the second computation eventually succeeds. The same equivalences exclude conflicting answers. Neither search needs an a priori size bound on the other.
+
+For membership, take $N$ to be the regular complement of $P$. Any returned separator then defines $P$ exactly.
+\end{proof}
+
+The argument uses the fact that the return over the marked witnesses is the last move of the comparison. For example, an all-zero cone below a red root displays every finite prefix of an all-zero tree. A further move selecting the red root cannot be answered in the all-zero tree. Later links of our chains are new comparisons of whole objects. The construction makes no assertion about a third quantifier block or unrestricted first-order separation.
+
+\section{A certificate for parity of a marked depth}\label{sec:parity}
+
+Let $t_\ell$ have a single red point at address $0^\ell$ and zeros elsewhere. We show that the languages of $t_\ell$ for even and odd $\ell$ cannot be separated in $\Bool$. Any \emph{specified} depth can be tested by naming all the ancestors of the red point. The certificate explains what happens when the depth is allowed to grow.
+
+For this example we use an equivalent variant of the criterion. A plan may first enlarge $X$ to any finite set $X'$ containing it and use the cut at $X'$. Proposition~\ref{prop:sound} still applies, since every original witness stays on the skeleton and the induction only needs the cut to be finite. Proposition~\ref{prop:complete} already provides plans with $X'=X$. In~\eqref{eq:phi} the larger set can be a field of $\pi$, with the condition $X\subseteq X'\subseteq\dom(p)$ checked in $\Plan_R$. Only $X$ has a cardinality bound. Thus~\eqref{eq:certificate} holds with this variant as well.
+
+Both automata have states $E,O,Z$. At zero the states $E,O$ send the opposite parity down child $0$ and send $Z$ down child $1$. State $Z$ accepts only zeros and sends $Z$ to both children. At red only $E$ has a transition, sending $Z$ to both children. States $E,O$ have priority $1$ and $Z$ has priority $0$. A branch searching forever rejects. The respective initial states $E$ and $O$ yield exactly the two languages.
+
+Let $z$ be the all-zero tree and $c_\ell$ the zero context with hole at $0^\ell$, with the usual path flags. In particular $c_0$ is the hole alone. Set
+\[
+ D_T=\bigcup_{\ell\ge0}\Age(t_\ell),\qquad
+ D_C=\bigcup_{\ell\ge0}\Age(c_\ell).
+\]
+Use the following table, with each context arrow specifying entrance and exit. The choices of states are independent within the indicated ranges.
+\begin{center}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}clllr@{}}
+\toprule
+Sort & Requirements & Range & Bound & Rows\\
+\midrule
+$T$ & $E,\ O$ & & $D_T$ & 1\\
+$T$ & $Z,\ Z$ & & $\Age(z)$ & 1\\
+$C$ & $u_0\to u_0,\ u_1\to u_1$ & $u_i\in\{E,O,Z\}$ & $\Age(c_0)$ & 9\\
+$C$ & $u_0\to v_0,\ u_1\to v_1$ & $u_i,v_i\in\{E,O\}$ & $D_C$ & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The bounds of all 27 rows have finite forbidden presentations by Lemma~\ref{lem:wqo}. The third family uses $c_0$ on both sides. Its cut has no ports. The second row uses $z$ with every state $Z$. Use the second row for tree ports and the third family with $Z$ in both columns for context ports. Every context displays the singleton hole.
+
+For the first or last family fix a starting side and $k\ge1$. Choose
+\[
+                         \ell\ge (2k+5)(k+1)
+\]
+of the required parity. For the first row this is the parity selecting the initial language. For the last family it is even if the entrance and exit agree in the starting column and odd otherwise. Use $t_\ell$ or $c_\ell$ accordingly. Include the red point as an extra mark in the tree case. The terminal hole in the context case is already mandatory.
+
+Project each of the at most $k$ original marks onto the path to the terminal, using its attachment point for a mark in a side cone. Every skeleton point on the path is one of these projections or an endpoint. In fact meets of off-path marks either remain off the path or give one of their attachment points. There are at most $k+2$ marked path levels including the endpoints. Some consecutive pair has at least $k$ intervening ordinary positions, since otherwise $\ell\le k(k+1)$. The corresponding port has gap $c_j$ with $j\ge k$. A marked side branch strictly between the pair would force its attachment point into the skeleton.
+
+Every pattern on at most $k$ vertices in any $c_m$ embeds in $c_j$. Associate each selected ordinary point to its path level, using the attachment level for a side point. Send the at most $k$ used levels in order to distinct ordinary levels of $c_j$. Copy each selected side point at its relative address and send a selected hole to the hole. This preserves letters, path bits, ancestry and incomparability. Hence the last family satisfies~\eqref{eq:adequate} at this port.
+
+Use identity context rows at the other main-path ports. In each column propagate the parity states forward from the entrance up to the chosen port and backward from the terminal to its other end. At a red terminal the required state is $E$, and at a hole it is the prescribed exit. Each zero skeleton vertex on the path switches parity, and the identity rows transmit the resulting state. The last family allows the two requirements thus obtained at the chosen port, independently in the two columns. Off the main path use $Z$ and the assignments for $z$. All transitions and displays now hold. The first row is initial, so the variant of~\eqref{eq:certificate} gives nonseparability.
+
+\section{Scope of the finite checks}\label{sec:checks}
+
+The accompanying \texttt{verify.py} makes finite checks of the comparisons, cuts, projections, grammars and examples. Its checks on regular unfoldings use exact finite fixed points at the stated budgets. At an unmarked graph vertex the possible diagrams of a return tuple form a least fixed point obtained by allowing successively deeper selections. Every finite tuple appears at some finite depth. With first-move names, the program instead computes a set of \emph{whole return tables} at each vertex for each set of names. Unmarked tails have already been evaluated exactly. Iteration now bounds only the placement depth of the names. Each generated table comes from a finite placement, and every placement eventually occurs.
+
+The records use unordered forests with named first moves. Fresh return points need no coordinate order, since an isomorphism restores it. Equality restores repetitions and coordinates coinciding with old names. The program checks inclusion of the tables in the return direction of Lemma~\ref{lem:game}.
+
+\begin{itemize}
+\item At budgets $1$ and $2$ the checks cover the four trees of Section~\ref{sec:four} and compare depths $11$ and $12$ for both trees and contexts of Section~\ref{sec:parity}. Direct enumeration on 229 finite coloured models checks the budget-$2$ tables. On 4,128 cuts the program checks meet closure, disjoint coverage, reconstruction under port exchanges and the induced return map after replacing contexts by the one-point context. Ordinary leaves here model finite truncations only.
+\item For all families of truth sets on three coordinates, the program groups families by their feasible positive conjunctions. It checks that every maximal extension of a starting set occurs on both sides, including placements that must move.
+\item For a six-nonterminal grammar it compares the small induced forests before and after component folding through size four. For each small generated term it checks a common sample kind at two repetition counts. For Section~\ref{sec:grammar-example} it compares the forbidden relation, grammar and two displays on all 374 ordered two-colour terms through size five.
+\item For Section~\ref{sec:parity} it checks stabilization of context patterns for budgets one through five, and the main-path state joins for all projected allocations of at most $k$ internal marks at the two chosen lengths for $k=1,2,3$.
+\end{itemize}
+
+The well-quasi-order arguments, the extraction of a finite table, the induction for arbitrary chain lengths, the uniform display construction, the cost translation and termination are proved mathematically. The program does not implement the general automata decision procedures or formally verify the theorem.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{boj}
+M.~Boja\'nczyk.
+Two-way unary temporal logic over trees.
+\emph{Logical Methods in Computer Science} \textbf{5}(3), article 5, 1--29, 2009.
+\doi{10.2168/LMCS-5(3:5)2009}.
+
+\bibitem{bs}
+M.~Boja\'nczyk and L.~Segoufin.
+Tree languages defined in first-order logic with one quantifier alternation.
+\emph{Logical Methods in Computer Science} \textbf{6}(4), article 1, 1--26, 2010.
+\doi{10.2168/LMCS-6(4:1)2010}.
+
+\bibitem{cs}
+L.~Clemente and M.~Skrzypczak.
+Deterministic and game separability for regular languages of infinite trees.
+In \emph{48th International Colloquium on Automata, Languages, and Programming} (ICALP),
+LIPIcs \textbf{198}, 126:1--126:15, 2021.
+\doi{10.4230/LIPIcs.ICALP.2021.126}.
+
+\bibitem{cklv}
+T.~Colcombet, D.~Kuperberg, C.~L\"oding and M.~Vanden Boom.
+Deciding the weak definability of B\"uchi definable tree languages.
+In \emph{Computer Science Logic 2013} (CSL),
+LIPIcs \textbf{23}, 215--230, 2013.
+\doi{10.4230/LIPIcs.CSL.2013.215}.
+
+\bibitem{gs}
+J.~Goubault-Larrecq and S.~Schmitz.
+Deciding piecewise testable separability for regular tree languages.
+In \emph{43rd International Colloquium on Automata, Languages, and Programming} (ICALP),
+LIPIcs \textbf{55}, 97:1--97:15, 2016.
+\doi{10.4230/LIPIcs.ICALP.2016.97}.
+
+\bibitem{higman}
+G.~Higman.
+Ordering by divisibility in abstract algebras.
+\emph{Proceedings of the London Mathematical Society} (3) \textbf{2}(1), 326--336, 1952.
+\doi{10.1112/plms/s3-2.1.326}.
+
+\bibitem{kruskal}
+J.~B.~Kruskal.
+Well-quasi-ordering, the tree theorem, and Vazsonyi's conjecture.
+\emph{Transactions of the American Mathematical Society} \textbf{95}(2), 210--225, 1960.
+\doi{10.1090/S0002-9947-1960-0111704-1}.
+
+\bibitem{kw}
+M.~Kufleitner and T.~Walter.
+Level two of the quantifier alternation hierarchy over infinite words.
+\emph{Theory of Computing Systems} \textbf{62}(3), 467--480, 2018.
+\doi{10.1007/s00224-017-9801-x}.
+
+\bibitem{nw}
+C.~St.~J.~A.~Nash-Williams.
+On well-quasi-ordering finite trees.
+\emph{Proceedings of the Cambridge Philosophical Society} \textbf{59}(4), 833--835, 1963.
+\doi{10.1017/S0305004100003844}.
+
+\bibitem{nwlower}
+C.~St.~J.~A.~Nash-Williams.
+On well-quasi-ordering lower sets of finite trees.
+\emph{Proceedings of the Cambridge Philosophical Society} \textbf{60}(3), 369--384, 1964.
+\doi{10.1017/S0305004100037889}.
+
+\bibitem{pw}
+Q.~Peng and P.~Wu.
+Decidability of $\Sigma_2[<]$ Separation, Membership, and Covering for Regular Languages of Infinite Binary Trees.
+Dec.~2026.
+\url{https://github.com/zxcipo753/decidability-sigma2-separation-membership-infinite-binary-trees}
+(commit \href{https://github.com/zxcipo753/decidability-sigma2-separation-membership-infinite-binary-trees/commit/f8f9cc675aeed8a2157662b4658323f481acedd0}{\texttt{f8f9cc6}}).
+
+\bibitem{ppz}
+T.~Pierron, T.~Place and M.~Zeitoun.
+Quantifier alternation for infinite words.
+In \emph{Foundations of Software Science and Computation Structures} (FoSSaCS),
+LNCS \textbf{9634}, 234--251, Springer, 2016.
+\doi{10.1007/978-3-662-49630-5_14}.
+
+\bibitem{pz}
+T.~Place and M.~Zeitoun.
+Going higher in first-order quantifier alternation hierarchies on words.
+\emph{Journal of the ACM} \textbf{66}(2), 12:1--12:65, 2019.
+\doi{10.1145/3303991}.
+
+\bibitem{dot}
+T.~Place and M.~Zeitoun.
+Separation for dot-depth two.
+\emph{Logical Methods in Computer Science} \textbf{17}(3), 24:1--24:42, 2021.
+\doi{10.46298/LMCS-17(3:24)2021}.
+
+\bibitem{rabin}
+M.~O.~Rabin.
+Decidability of second-order theories and automata on infinite trees.
+\emph{Transactions of the American Mathematical Society} \textbf{141}, 1--35, 1969.
+\doi{10.1090/S0002-9947-1969-0246760-1}.
+
+\bibitem{thomas}
+W.~Thomas.
+Languages, automata, and logic.
+\href{https://www.labri.fr/perso/anca/Logic/thomas96_handbook.pdf}{Report 9607, May 1996}.
+Published in \emph{Handbook of Formal Languages}, vol.~3, 389--455, Springer, 1997.
+\doi{10.1007/978-3-642-59126-6_7}.
+
+\bibitem{vb}
+M.~Vanden Boom.
+Weak cost monadic logic over infinite trees.
+In \emph{Mathematical Foundations of Computer Science 2011} (MFCS),
+LNCS \textbf{6907}, 580--591, Springer, 2011.
+\doi{10.1007/978-3-642-22993-0_52}.
+\end{thebibliography}
+\end{document}
